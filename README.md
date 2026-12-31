@@ -30,6 +30,16 @@ Implements three role‑based portals: **Passenger**, **Security**, and **Flight
 
 ---
 
+## Repository Structure
+
+```
+src/                  the app, with the sample staff, flight and booking data it loads
+images/diagrams/      class diagram and workflows
+images/screenshots/   the app's screens
+archive/              original zip of the project
+requirements.txt      Python packages the app needs
+```
+
 ## System Overview
 
 AeroManage is a **three‑tier** application that separates user interface, business logic, and data persistence.
@@ -48,7 +58,7 @@ The application uses a **thread‑safe** SQLite connection (`check_same_thread=F
 
 The core domain model uses inheritance and composition. The diagram below shows the relationships between the main classes.
 
-![Class Diagram](class%20diagram.png)
+![Class Diagram](images/diagrams/class%20diagram.png)
 
 **Explanation of the class diagram:**
 - `Database` is a low‑level helper that provides `q()` (query) and `run()` (execute) methods. All other classes receive a `Database` instance.
@@ -86,7 +96,7 @@ The following diagrams illustrate the core workflows of the system. Each diagram
 
 ### Passenger Booking Flow
 
-![Passenger Booking Flow](Passenger%20Booking%20Flow.png)
+![Passenger Booking Flow](images/diagrams/Passenger%20Booking%20Flow.png)
 
 This flowchart shows the complete journey of a passenger booking a flight. After entering origin, destination, and Civil ID, the system searches for available flights. If flights are found, the passenger selects one and provides name, age, and address. Then two critical checks happen:
 1. **Is the passenger blocked?** – If yes, a `PermissionError` is raised.
@@ -96,7 +106,7 @@ If both checks pass, the system generates a random 6‑character alphanumeric PN
 
 ### Security Block Passenger Flow
 
-![Security Block Passenger Flow](Security%20Block%20Passenger%20Flow.png)
+![Security Block Passenger Flow](images/diagrams/Security%20Block%20Passenger%20Flow.png)
 
 A security officer first logs into the Security Portal. After entering the Civil ID of the passenger to block, the system performs two database operations inside a transaction:
 - Insert the Civil ID into the `blocked` table.
@@ -106,13 +116,13 @@ After these operations, the UI refreshes both the blocked list and the “all bo
 
 ### Flight Staff Load Report Flow
 
-![Flight Staff Load Report Flow](Flight%20Staff%20Load%20Report%20Flow.png)
+![Flight Staff Load Report Flow](images/diagrams/Flight%20Staff%20Load%20Report%20Flow.png)
 
 Flight staff can generate a report that lists all flights with occupancy exceeding 50%. The system queries all flights from the database, then for each flight calculates the load percentage as `(total_seats - available_seats) / total_seats * 100`. If the value is greater than 50, the flight is added to the report. Finally, the report is displayed in a treeview widget. This helps staff identify popular routes and plan capacity adjustments.
 
 ### Full System Interaction (Sequence)
 
-![Full System Interaction (Sequence)](Full%20System%20Interaction%20(Sequence).png)
+![Full System Interaction (Sequence)](images/diagrams/Full%20System%20Interaction%20(Sequence).png)
 
 The sequence diagram shows how the GUI, business logic, and database interact over time for a booking attempt. It includes three alternative scenarios:
 - **Successful booking** (seats available and passenger not blocked): the database returns success, and the GUI shows a confirmation message with the PNR.
@@ -129,11 +139,11 @@ Below are screenshots of the main interfaces. (Replace these placeholders with a
 
 | Passenger Portal – Search & Book | Passenger Portal – My Bookings |
 |----------------------------------|--------------------------------|
-| ![Passenger Search](gui_passenger_search.png) | ![Passenger Bookings](gui_passenger_bookings.png) |
+| ![Passenger Search](images/screenshots/gui_passenger_search.png) | ![Passenger Bookings](images/screenshots/gui_passenger_bookings.png) |
 
 | Security Portal – Block Passenger | Flight Staff Portal – Load Report |
 |------------------------------------|------------------------------------|
-| ![Security Block](gui_security_block.png) | ![Staff Report](gui_staff_report.png) |
+| ![Security Block](images/screenshots/gui_security_block.png) | ![Staff Report](images/screenshots/gui_staff_report.png) |
 
 **What you see in the screenshots:**
 - **Search & Book tab**: entry fields for origin, destination, and Civil ID; a search button; a treeview displaying flights with columns for flight number, route, seats left, and fare; a “Book Selected” button.
@@ -163,3 +173,19 @@ Below are screenshots of the main interfaces. (Replace these placeholders with a
 - **Full flight board** – shows total seats, available seats, load percentage, and fare.
 - **Passenger manifest** – click on any flight to see all booked passengers (PNR, name, age, address, booking time).
 - **Cancel entire flight** – removes flight and all associated bookings (cascade deletion). This action is irreversible and triggers a confirmation toast.
+
+## Installation & Setup
+
+You need Python 3.8 or later.
+
+```bash
+pip install -r requirements.txt
+cd src
+python Airport_GUI.py
+```
+
+On the first run, the app creates `aero.db` and fills it with the sample data from the three text files.
+
+## Default Credentials
+
+The staff portals use the sample accounts in `src/data.txt`. The first column is the Civil ID and the last one is the password. This is sample data for the demo.
